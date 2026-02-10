@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bakong KHQR Payment</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Icons"
+      rel="stylesheet"
+    />
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#135bec",
+              "background-light": "#f6f6f8",
+              "background-dark": "#101622",
+            },
+            fontFamily: {
+              display: ["Manrope", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      body {
+        font-family: "Manrope", sans-serif;
+      }
+      .fade-in {
+        animation: fadeIn 0.3s ease-in-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="bg-background-light dark:bg-background-dark font-display min-h-screen flex flex-col items-center justify-center p-6"
+  >
+    <!-- Header Info (Connection Status) -->
+    <div
+      id="header-info"
+      class="flex justify-between items-center mb-6 px-2 w-full max-w-[420px]"
+    >
+      <div class="flex items-center space-x-2">
+        <div
+          id="connection-indicator"
+          class="w-2 h-2 rounded-full bg-red-500"
+        ></div>
+        <span
+          id="connection-text"
+          class="text-[10px] md:text-xs font-semibold uppercase tracking-widest text-primary/70 dark:text-primary/90"
+        >
+          Connecting...
+        </span>
+      </div>
+      <span
+        id="order-number"
+        class="text-[10px] md:text-xs text-slate-400 dark:text-slate-500 font-medium"
+      >
+        Loading...
+      </span>
+    </div>
+
+    <!-- Main Payment Container -->
+    <div id="main-container" class="w-full max-w-[420px]">
+      <!-- Loading Screen -->
+      <div
+        id="screen-loading"
+        class="fade-in bg-white dark:bg-slate-900 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] border border-slate-100 dark:border-slate-800 overflow-hidden p-12 text-center"
+      >
+        <div
+          class="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto mb-6"
+        ></div>
+        <h2 class="text-xl font-bold text-slate-800 dark:text-white mb-2">
+          Generating QR Code
+        </h2>
+        <p class="text-slate-500 dark:text-slate-400">
+          Please wait while we prepare your payment...
+        </p>
+      </div>
+
+      <!-- Pending Screen -->
+      <div
+        id="screen-pending"
+        class="hidden fade-in bg-white dark:bg-slate-900 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] border border-slate-100 dark:border-slate-800 overflow-hidden"
+      >
+        <div class="p-8 flex flex-col items-center text-center">
+          <div class="mb-6">
+            <h1
+              class="text-xl font-extrabold text-slate-800 dark:text-white mb-1"
+            >
+              Payment Method
+            </h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+              Scan the QR code with your banking app
+            </p>
+          </div>
+
+          <!-- QR Code Box -->
+          <div
+            class="relative p-4 bg-white dark:bg-slate-800 rounded-xl border-2 border-slate-50 dark:border-slate-700 shadow-sm mb-6 group"
+          >
+            <img
+              id="qrImage"
+              alt="Payment QR Code"
+              class="w-48 h-48 rounded-lg transition-all duration-300"
+              src=""
+            />
+            <div
+              class="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-primary rounded-tl-xl translate-x-1 translate-y-1"
+            ></div>
+            <div
+              class="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-primary rounded-tr-xl -translate-x-1 translate-y-1"
+            ></div>
+            <div
+              class="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-primary rounded-bl-xl translate-x-1 -translate-y-1"
+            ></div>
+            <div
+              class="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-primary rounded-br-xl -translate-x-1 -translate-y-1"
+            ></div>
+          </div>
+
+          <!-- Status Indicator -->
+          <div
+            id="payment-status-indicator"
+            class="flex items-center space-x-2 bg-primary/5 dark:bg-primary/10 px-4 py-2 rounded-full mb-8"
+          >
+            <span class="material-icons text-primary text-sm animate-pulse"
+              >pending</span
+            >
+            <span id="status-text" class="text-sm font-bold text-primary"
+              >Waiting for payment...</span
+            >
+          </div>
+
+          <!-- Amount Details -->
+          <div
+            class="w-full border-t border-slate-50 dark:border-slate-800 pt-6 mb-8"
+          >
+            <div class="flex justify-between items-baseline">
+              <span
+                class="text-sm text-slate-400 dark:text-slate-500 font-medium"
+                >Total Amount</span
+              >
+              <div class="text-right">
+                <span class="text-xs font-bold text-slate-400 mr-1">KHR</span>
+                <span
+                  id="amountDisplay"
+                  class="text-3xl font-extrabold text-slate-800 dark:text-white"
+                  >៛ 100.00</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compliance Footer -->
+        <div
+          class="bg-slate-50 dark:bg-slate-800/50 py-4 px-8 border-t border-slate-50 dark:border-slate-800 flex items-center justify-center space-x-4"
+        >
+          <div
+            class="flex items-center opacity-40 hover:opacity-100 transition-opacity cursor-default"
+          >
+            <span class="material-icons text-sm mr-1">verified_user</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider"
+              >Bakong Secure</span
+            >
+          </div>
+          <div class="w-px h-3 bg-slate-300 dark:bg-slate-700"></div>
+          <div
+            class="flex items-center opacity-40 hover:opacity-100 transition-opacity cursor-default"
+          >
+            <span class="material-icons text-sm mr-1">lock</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider"
+              >KHQR Verified</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Success Screen -->
+      <div
+        id="screen-success"
+        class="hidden fade-in bg-white dark:bg-slate-900 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-12 text-center"
+      >
+        <div
+          class="w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-6"
+        >
+          <span class="material-icons text-green-500 text-4xl"
+            >check_circle</span
+          >
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800 dark:text-white mb-2">
+          Payment Successful!
+        </h2>
+        <p class="text-slate-500 dark:text-slate-400 mb-8">
+          Your transaction has been processed successfully. 🎉
+        </p>
+        <button
+          onclick="location.reload()"
+          class="px-6 py-2 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 transition-colors"
+        >
+          New Payment
+        </button>
+      </div>
+
+      <!-- Error Screen -->
+      <div
+        id="screen-error"
+        class="hidden fade-in bg-white dark:bg-slate-900 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-12 text-center"
+      >
+        <div
+          class="w-20 h-20 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-6"
+        >
+          <span id="error-icon" class="material-icons text-red-500 text-4xl"
+            >error</span
+          >
+        </div>
+        <h2
+          id="error-title"
+          class="text-2xl font-bold text-slate-800 dark:text-white mb-2"
+        >
+          Payment Error
+        </h2>
+        <p id="error-desc" class="text-slate-500 dark:text-slate-400 mb-8">
+          Something went wrong with the payment process.
+        </p>
+        <button
+          onclick="location.reload()"
+          class="px-6 py-2 bg-slate-800 text-white font-bold rounded-lg hover:bg-slate-700 transition-colors"
+        >
+          Try Again
+        </button>
+      </div>
+    </div>
+
+    <!-- Global Footer -->
+    <p class="text-center mt-8 text-slate-400 dark:text-slate-500 text-sm">
+      Powered by 🇰🇭 Bakong KHQR
+    </p>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+      let socket = null;
+      let currentMd5 = null;
+      const FIXED_AMOUNT = 100;
+      const FIXED_CURRENCY = "KHR";
+      let startTime = null;
+      const MAX_WAIT_TIME = 120; // 120 seconds
+      let countdownInterval = null;
+
+      // Initialize Socket.IO
+      function initSocket() {
+        socket = io({
+          reconnection: true,
+          reconnectionDelay: 1000,
+          reconnectionAttempts: 10,
+        });
+
+        socket.on("connect", () => {
+          console.log("Connected to server");
+          updateConnectionStatus(true);
+
+          // Restart monitoring if we have an active MD5
+          if (currentMd5) {
+            console.log("Reconnected - restarting monitoring for:", currentMd5);
+            socket.emit("start_monitoring", { md5: currentMd5 });
+          }
+        });
+
+        socket.on("disconnect", () => {
+          console.log("Disconnected from server");
+          updateConnectionStatus(false);
+        });
+
+        socket.on("payment_status", (data) => {
+          console.log("Received payment status:", data);
+          handlePaymentStatus(data);
+        });
+
+        socket.on("connect_error", (error) => {
+          console.error("Connection error:", error);
+          updateConnectionStatus(false);
+        });
+      }
+
+      function updateConnectionStatus(connected) {
+        const indicator = document.getElementById("connection-indicator");
+        const text = document.getElementById("connection-text");
+        if (connected) {
+          indicator.className =
+            "w-2 h-2 rounded-full bg-green-500 animate-pulse";
+          text.textContent = "Secure Connection";
+        } else {
+          indicator.className = "w-2 h-2 rounded-full bg-red-500";
+          text.textContent = "Disconnected";
+        }
+      }
+
+      function showScreen(screenType) {
+        const screens = [
+          "screen-loading",
+          "screen-pending",
+          "screen-success",
+          "screen-error",
+        ];
+        screens.forEach((s) =>
+          document.getElementById(s).classList.add("hidden"),
+        );
+
+        document
+          .getElementById(`screen-${screenType}`)
+          .classList.remove("hidden");
+      }
+
+      function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = seconds % 60;
+        return `${mins}:${secs.toString().padStart(2, "0")}`;
+      }
+
+      function startCountdown() {
+        // Clear any existing countdown
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+        }
+
+        // Set start time
+        startTime = Date.now();
+
+        // Update immediately
+        updateCountdown();
+
+        // Update every second
+        countdownInterval = setInterval(() => {
+          updateCountdown();
+        }, 1000);
+      }
+
+      function updateCountdown() {
+        if (!startTime) return;
+
+        const statusText = document.getElementById("status-text");
+        const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+        const currentCount = elapsedSeconds + 1; // Start from 1 instead of 0
+
+        if (currentCount <= MAX_WAIT_TIME) {
+          statusText.textContent = `${currentCount}/${MAX_WAIT_TIME} seconds left`;
+        } else {
+          statusText.textContent = `Payment timeout`;
+          if (countdownInterval) {
+            clearInterval(countdownInterval);
+          }
+        }
+      }
+
+      function stopCountdown() {
+        if (countdownInterval) {
+          clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+        startTime = null;
+      }
+
+      // Handle payment status updates
+      function handlePaymentStatus(data) {
+        const statusIndicator = document.getElementById(
+          "payment-status-indicator",
+        );
+        const statusText = document.getElementById("status-text");
+
+        if (data.status === "success") {
+          stopCountdown();
+          showScreen("success");
+        } else if (data.status === "error" || data.status === "timeout") {
+          stopCountdown();
+          const errorTitle = document.getElementById("error-title");
+          const errorDesc = document.getElementById("error-desc");
+          const errorIcon = document.getElementById("error-icon");
+
+          if (data.status === "timeout") {
+            errorTitle.textContent = "Payment Timeout";
+            errorDesc.textContent =
+              "The payment request has expired. Please try again.";
+            errorIcon.textContent = "timer_off";
+          } else {
+            errorTitle.textContent = "Payment Error";
+            errorDesc.textContent =
+              data.message || "An error occurred during payment verification.";
+            errorIcon.textContent = "error";
+          }
+
+          showScreen("error");
+        } else if (data.status === "monitoring") {
+          // Start countdown when monitoring begins
+          startCountdown();
+        }
+        // For "pending" status, countdown continues automatically
+      }
+
+      // Auto-generate QR code on page load
+      async function generateQRCode() {
+        const formData = {
+          bank_account: "keameng_ing@aclb",
+          merchant_name: "KEA MENG Ing",
+          merchant_city: "Phnom Penh",
+          amount: FIXED_AMOUNT,
+          currency: FIXED_CURRENCY,
+          phone_number: "+85517868882",
+          store_label: "Kea MengStore001",
+          bill_number: "TRX" + Date.now(),
+          terminal_label: "WebQR",
+          static: false,
+        };
+
+        try {
+          const response = await fetch("/api/create-qr", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData),
+          });
+
+          const data = await response.json();
+
+          if (response.ok) {
+            // Update order number
+            document.getElementById("order-number").textContent =
+              `Order #${formData.bill_number}`;
+
+            // Show pending screen
+            showScreen("pending");
+
+            // Stop monitoring previous payment if any
+            if (currentMd5 && socket && socket.connected) {
+              socket.emit("stop_monitoring");
+            }
+
+            // Stop previous countdown
+            stopCountdown();
+
+            document.getElementById("qrImage").src = data.qr_image;
+
+            // Start monitoring payment
+            currentMd5 = data.md5;
+            console.log("Starting monitoring for MD5:", currentMd5);
+
+            if (socket && socket.connected) {
+              socket.emit("start_monitoring", { md5: currentMd5 });
+            } else {
+              console.error("Socket not connected!");
+            }
+          } else {
+            const errorTitle = document.getElementById("error-title");
+            const errorDesc = document.getElementById("error-desc");
+            errorTitle.textContent = "QR Generation Failed";
+            errorDesc.textContent = data.error || "Could not generate QR code.";
+            showScreen("error");
+          }
+        } catch (error) {
+          const errorTitle = document.getElementById("error-title");
+          const errorDesc = document.getElementById("error-desc");
+          errorTitle.textContent = "Connection Error";
+          errorDesc.textContent =
+            error.message || "Could not reach the server.";
+          showScreen("error");
+        }
+      }
+
+      // Initialize socket connection and generate QR on page load
+      initSocket();
+
+      // Wait a bit for socket to connect, then generate QR
+      setTimeout(() => {
+        generateQRCode();
+      }, 500);
+    </script>
+  </body>
+</html>

@@ -33,9 +33,9 @@ print("QR String: ", qr_string)
 # print("Deeplink: ", deeplink)
 
 
-md_5 = khqr.generate_md5(qr_string)
+# md_5 = khqr.generate_md5(qr_string)
 
-print("MD5 Hash: ", md_5)
+# print("MD5 Hash: ", md_5)
 # # print("MD5 Hash: ", "661da7758b3ed434e47c470a881c7bd6")
 
 check_result = khqr.check_payment(
@@ -44,10 +44,10 @@ check_result = khqr.check_payment(
 
 print("Check Payment Status Result: ", check_result)
 
-khqr_image = khqr.qr_image(
-    qr=qr_string,
-    output_path="khqr_image.png",
-    format="png", 
-)
+# khqr_image = khqr.qr_image(
+#     qr=qr_string,
+#     output_path="khqr_image.png",
+#     format="png", 
+# )
 
-print("QR Image Path: ", khqr_image)
+# print("QR Image Path: ", khqr_image)
